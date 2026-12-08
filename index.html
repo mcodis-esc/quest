@@ -647,19 +647,16 @@
 
     <script>
         /* =====================================================================
-           CONSTANTS, CLASS DEFINITIONS, DIFFICULTIES & MAGE STAFF ICON
+           CONSTANTS, CLASS DEFINITIONS, DIFFICULTIES & CUSTOM EMBLEM SVGS
            ===================================================================== */
         const STORAGE_KEY = 'quest_rpg_grimoire_v4';
 
         // Custom Mage's Staff SVG Icon for The Mage's Sanctuary
         const MAGE_STAFF_SVG = `
             <svg class="w-5 h-5 inline-block shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <!-- Gilded Staff Shaft -->
                 <path d="M9 29L21 11" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/>
                 <path d="M9 29L21 11" stroke="#fbbf24" stroke-width="1" stroke-linecap="round"/>
-                <!-- Ornate Crescent Crown -->
                 <path d="M18.5 12.5C17.2 9.4 18.8 5.5 22.2 4.4C25.5 3.3 28.8 5.4 29.1 8.8C29.3 11.4 27.4 13.8 24.8 14.3" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
-                <!-- Glowing Sapphire Arcane Orb -->
                 <circle cx="23.5" cy="9.2" r="3.6" fill="#38bdf8" stroke="#fef08a" stroke-width="1.2"/>
                 <circle cx="22.4" cy="8.1" r="1.1" fill="#ffffff"/>
             </svg>
@@ -668,19 +665,15 @@
         // Custom Gleaming Pile of Gold Coins SVG Icon for Claim Rewards & Patron of Leisure
         const GOLD_COINS_SVG = `
             <svg class="w-4 h-4 inline-block shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <!-- Left Stack of Gold Coins -->
                 <ellipse cx="7.5" cy="18.5" rx="5.2" ry="2.1" fill="#b45309" stroke="#451a03" stroke-width="1.1"/>
                 <ellipse cx="7.5" cy="15.8" rx="5.2" ry="2.1" fill="#d97706" stroke="#451a03" stroke-width="1.1"/>
                 <ellipse cx="7.5" cy="13.1" rx="5.2" ry="2.1" fill="#fbbf24" stroke="#78350f" stroke-width="1.1"/>
-                <!-- Right Taller Stack of Gold Coins -->
                 <ellipse cx="16.5" cy="18.5" rx="5.2" ry="2.1" fill="#b45309" stroke="#451a03" stroke-width="1.1"/>
                 <ellipse cx="16.5" cy="15.8" rx="5.2" ry="2.1" fill="#d97706" stroke="#451a03" stroke-width="1.1"/>
                 <ellipse cx="16.5" cy="13.1" rx="5.2" ry="2.1" fill="#f59e0b" stroke="#451a03" stroke-width="1.1"/>
                 <ellipse cx="16.5" cy="10.4" rx="5.2" ry="2.1" fill="#fde047" stroke="#78350f" stroke-width="1.1"/>
-                <!-- Foreground Sovereign Coin -->
                 <circle cx="12" cy="17.4" r="4.1" fill="#facc15" stroke="#78350f" stroke-width="1.2"/>
                 <circle cx="12" cy="17.4" r="2.4" fill="none" stroke="#b45309" stroke-width="0.9"/>
-                <!-- Treasure Gleam Sparkle -->
                 <path d="M11.5 3.5L12.3 5.7L14.5 6.5L12.3 7.3L11.5 9.5L10.7 7.3L8.5 6.5L10.7 5.7Z" fill="#fef08a"/>
             </svg>
         `;
@@ -688,14 +681,10 @@
         // Custom Gleaming Single Gold Sovereign Coin SVG Icon for Currency & Gold Bounties
         const GOLD_COIN_SVG = `
             <svg class="w-4 h-4 inline-block align-[-2px] shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <!-- Outer Coin Rim & 3D Edge -->
                 <circle cx="12" cy="12.6" r="9.2" fill="#92400e" />
                 <circle cx="12" cy="11.6" r="9.2" fill="#f59e0b" stroke="#78350f" stroke-width="1.3" />
-                <!-- Inner Embossed Gold Face -->
                 <circle cx="12" cy="11.6" r="6.8" fill="#fde047" stroke="#b45309" stroke-width="1.1" />
-                <!-- Royal Diamond Crest Relief -->
                 <path d="M12 6.8L14.5 11.6L12 16.4L9.5 11.6Z" fill="#f59e0b" stroke="#92400e" stroke-width="0.9" />
-                <!-- Gleaming Specular Highlight -->
                 <path d="M7.6 7.4C8.8 6.1 10.4 5.4 12.2 5.4" stroke="#fef9c3" stroke-width="1.4" stroke-linecap="round" />
             </svg>
         `;
@@ -969,6 +958,8 @@
                     claimedAt: 'Yesterday'
                 }
             ],
+            customBadges: [],
+            badgeResetBaseline: null,
             slack: {
                 webhookUrl: '',
                 channelName: '#quest-chronicles',
@@ -1029,6 +1020,12 @@
                 }
                 if (!Array.isArray(merged.rewardHistory)) {
                     merged.rewardHistory = base.rewardHistory;
+                }
+                if (!Array.isArray(merged.customBadges)) {
+                    merged.customBadges = [];
+                }
+                if (merged.badgeResetBaseline === undefined) {
+                    merged.badgeResetBaseline = null;
                 }
                 return merged;
             } catch (err) {
@@ -1099,18 +1096,15 @@
                 playTone(587.33, 0, 0.16, 'sine', 0.11);
                 playTone(880, 0.07, 0.24, 'triangle', 0.12);
             } else if (type === 'quest') {
-                // Heroic Quest Victory Triad
                 playTone(523.25, 0, 0.18, 'triangle', 0.14);
                 playTone(659.25, 0.08, 0.2, 'triangle', 0.14);
                 playTone(783.99, 0.16, 0.34, 'sine', 0.16);
             } else if (type === 'daily') {
-                // Distinct Sunlit Dawn Harp Chime for Daily Rituals
                 playTone(440, 0, 0.22, 'sine', 0.13);
                 playTone(554.37, 0.06, 0.24, 'sine', 0.13);
                 playTone(659.25, 0.12, 0.28, 'triangle', 0.13);
                 playTone(880, 0.19, 0.42, 'sine', 0.15);
             } else if (type === 'levelup') {
-                // Grand Ascendant Fanfare
                 playTone(523.25, 0, 0.18, 'triangle', 0.16);
                 playTone(659.25, 0.1, 0.18, 'triangle', 0.16);
                 playTone(783.99, 0.2, 0.2, 'triangle', 0.16);
@@ -2759,7 +2753,6 @@
                 .replace(/<(https?:\/\/[^>]+)>/gi, '$1')
                 .trim();
 
-            // Detect inline difficulty keywords such as !novice, !adept, !heroic, !legendary
             let difficulty = state.slack.defaultDifficulty || 'medium';
             const diffPatterns = [
                 { regex: /(?:^|\s)!(?:novice|easy)\b/i, value: 'easy' },
@@ -2774,7 +2767,6 @@
                 }
             });
 
-            // Match #Trait tags against existing Traits
             const slackTraitId = ensureSlackTrait();
             const traitIds = [slackTraitId];
             const hashMatches = text.match(/#([a-z0-9_-]+)/gi) || [];
@@ -2947,7 +2939,6 @@
 
             let entries = [];
 
-            // 1. Check if the user pasted a Slack Webhook / API JSON payload
             if (raw.startsWith('{') || raw.startsWith('[')) {
                 try {
                     const parsed = JSON.parse(raw);
@@ -2965,7 +2956,6 @@
                 }
             }
 
-            // 2. Line-by-line & copied Slack thread parser
             if (entries.length === 0) {
                 const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
                 let currentSender = '';
@@ -3042,7 +3032,6 @@
                     showToast(`📯 Slack summoned Quest: "${created.title}"!`, 'gold');
                 }
 
-                // Clean query params so refreshing does not re-import
                 const cleanUrl = `${window.location.pathname}${window.location.hash || ''}`;
                 window.history.replaceState({}, document.title, cleanUrl);
             } catch (_) {
@@ -3483,7 +3472,7 @@
         }
 
         /* =====================================================================
-           SIDEBAR HUD, NAVIGATION & TOPBAR RENDERERS
+           SIDEBAR HUD, NAVIGATION, TOPBAR & QUEST CARD RENDERERS
            ===================================================================== */
         function renderSidebarHud() {
             const hud = document.getElementById('sidebar-player-hud');
@@ -3698,9 +3687,9 @@
                                     onclick="openNewCampaignModal()"
                                     class="w-full text-left px-2.5 py-1 text-[11px] font-rpg font-bold text-amber-800 dark:text-amber-300 hover:underline"
                                 >
-                                    + Forge Campaign
+                                    + New Campaign
                                 </button>
-                            </div>`
+                               </div>`
                             : ''
                     }
                 </div>
@@ -3710,24 +3699,24 @@
                         <span class="text-base">🌅</span>
                         ${collapsed ? '' : `<span>Daily Rituals</span>`}
                     </span>
-                    ${!collapsed && dailiesLeft > 0 ? `<span class="rpg-badge px-1.5 py-0.5 text-[10px] bg-orange-500/25 border border-orange-500/45">${dailiesLeft}</span>` : ''}
+                    ${!collapsed && dailiesLeft > 0 ? `<span class="rpg-badge px-1.5 py-0.5 text-[10px] bg-orange-500/25 border border-orange-600/45">${dailiesLeft}</span>` : ''}
                 </button>
 
                 <button type="button" onclick="setView('chronos')" title="Chronos Focus Chamber" class="${navItemClass(state.activeView === 'chronos')}">
                     <span class="flex items-center gap-2.5">
                         <span class="text-base">⏳</span>
-                        ${collapsed ? '' : `<span>Chronos Focus</span>`}
+                        ${collapsed ? '' : `<span>Chronos Chamber</span>`}
                     </span>
                 </button>
 
-                <button type="button" onclick="setView('tavern')" title="Tavern & Custom Rewards" class="${navItemClass(state.activeView === 'tavern')}">
+                <button type="button" onclick="setView('tavern')" title="Tavern & Rewards" class="${navItemClass(state.activeView === 'tavern')}">
                     <span class="flex items-center gap-2.5">
                         <span class="text-base">🍺</span>
                         ${collapsed ? '' : `<span>Tavern & Rewards</span>`}
                     </span>
                 </button>
 
-                <button type="button" onclick="setView('slack')" title="Guild Envoy & Grimoire Archive" class="${navItemClass(state.activeView === 'slack')}">
+                <button type="button" onclick="setView('slack')" title="Guild Envoy & Backups" class="${navItemClass(state.activeView === 'slack')}">
                     <span class="flex items-center gap-2.5">
                         <span class="text-base">📯</span>
                         ${collapsed ? '' : `<span>Guild Envoy</span>`}
@@ -3739,96 +3728,130 @@
         function updateTopbarMeta() {
             const iconEl = document.getElementById('topbar-icon');
             const titleEl = document.getElementById('topbar-title');
-            const subEl = document.getElementById('topbar-subtitle');
-            if (!iconEl || !titleEl || !subEl) return;
+            const subtitleEl = document.getElementById('topbar-subtitle');
+            if (!iconEl || !titleEl || !subtitleEl) return;
 
-            const activeCamp =
-                state.activeView === 'campaign-detail'
-                    ? state.campaigns.find(c => c.id === state.activeCampaignId)
-                    : null;
-
+            const activeCamp = state.campaigns.find(c => c.id === state.activeCampaignId);
             const metaMap = {
                 dashboard: {
                     icon: MAGE_STAFF_SVG,
                     title: "The Mage's Sanctuary",
-                    sub: 'Command your daily quests, live scrying weather, familiar & achievements'
+                    subtitle: 'Command your daily quests, campaigns & arcane vitality'
                 },
                 today: {
                     icon: '☀️',
                     title: "Today's Quest Board",
-                    sub: 'Priority scrolls sworn to be completed before midnight'
+                    subtitle: 'Priority scrolls pinned for today’s expedition'
                 },
                 quests: {
                     icon: '📜',
                     title: 'Grand Quest Grimoire',
-                    sub: 'All active, side, and vanquished scrolls across your realm'
+                    subtitle: 'All active and vanquished scrolls across the realm'
                 },
                 campaigns: {
                     icon: '🗺️',
                     title: 'Realm Campaigns & Sagas',
-                    sub: 'Multi-quest epics organized by domain and mastery'
+                    subtitle: 'Multi-quest projects and long-term adventures'
                 },
                 'campaign-detail': {
                     icon: activeCamp ? escapeHtml(activeCamp.icon) : '🗺️',
-                    title: activeCamp ? activeCamp.title : 'Campaign Chronicle',
-                    sub: activeCamp ? activeCamp.realm : 'Saga quests and milestones'
+                    title: activeCamp ? escapeHtml(activeCamp.title) : 'Campaign Chronicle',
+                    subtitle: activeCamp ? escapeHtml(activeCamp.realm) : 'Campaign quests & saga progress'
                 },
                 dailies: {
                     icon: '🌅',
                     title: 'Sacred Daily Rituals',
-                    sub: 'Recurring habits that forge unbreakable streaks and sunlit devotion'
+                    subtitle: 'Recurring habits that forge unbroken streaks'
                 },
                 chronos: {
                     icon: '⏳',
                     title: 'Chronos Focus Chamber',
-                    sub: 'Unbroken deep-work rituals synchronized with the top sandglass'
+                    subtitle: 'Deep focus rituals synchronized with your sandglass'
                 },
                 tavern: {
                     icon: '🍺',
-                    title: 'The Gilded Griffin Tavern & Rewards',
-                    sub: 'Forge & redeem custom Gold rewards, restorative elixirs, and familiar treats'
+                    title: 'The Gilded Griffin Tavern',
+                    subtitle: 'Redeem Gold for custom rewards, elixirs & companion care'
                 },
                 slack: {
                     icon: '📯',
-                    title: 'Guild Envoy & Grimoire Archive',
-                    sub: 'Dispatch quest victories to Slack and back up your realm chronicle'
+                    title: 'Guild Envoy & Slack Bridge',
+                    subtitle: 'Turn incoming Slack messages into quests & back up your Grimoire'
                 }
             };
 
             const current = metaMap[state.activeView] || metaMap.dashboard;
             iconEl.innerHTML = current.icon;
             titleEl.textContent = current.title;
-            subEl.textContent = current.sub;
+            subtitleEl.textContent = current.subtitle;
         }
 
-        /* =====================================================================
-           QUEST CARD COMPONENT & SHARED UI STRIPS
-           ===================================================================== */
         function filterQuests(list) {
-            return list.filter(q => {
+            return (list || []).filter(q => {
                 if (state.activeTraitFilter && state.activeTraitFilter !== 'all') {
-                    if (!(q.traitIds || []).includes(state.activeTraitFilter)) return false;
+                    if (!Array.isArray(q.traitIds) || !q.traitIds.includes(state.activeTraitFilter)) {
+                        return false;
+                    }
                 }
                 if (state.searchQuery) {
-                    const subText = (q.subquests || []).map(s => s.title).join(' ');
-                    const hay = `${q.title} ${q.notes || ''} ${subText}`.toLowerCase();
-                    if (!hay.includes(state.searchQuery)) return false;
+                    const query = state.searchQuery;
+                    const inTitle = (q.title || '').toLowerCase().includes(query);
+                    const inNotes = (q.notes || '').toLowerCase().includes(query);
+                    const inSubquests = Array.isArray(q.subquests)
+                        ? q.subquests.some(sq => (sq.title || '').toLowerCase().includes(query))
+                        : false;
+                    if (!inTitle && !inNotes && !inSubquests) return false;
                 }
                 return true;
             });
         }
 
+        function renderInlineQuestBarHtml(defaultCampaignId = null, defaultDueToday = false) {
+            const campArg = defaultCampaignId ? `'${defaultCampaignId}'` : 'null';
+            return `
+                <form
+                    onsubmit="submitInlineQuest(event, ${campArg}, ${Boolean(defaultDueToday)})"
+                    class="rpg-panel p-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
+                >
+                    <input
+                        type="text"
+                        name="inline-title"
+                        required
+                        placeholder="✒️ Quick-inscribe a new quest scroll..."
+                        class="rpg-input flex-1 px-3 py-2 text-xs sm:text-sm"
+                    />
+                    <div class="flex items-center gap-2">
+                        <select name="inline-diff" aria-label="Quest Difficulty" class="rpg-input px-2.5 py-2 text-xs font-rpg font-bold">
+                            <option value="easy">Novice (+15 XP)</option>
+                            <option value="medium" selected>Adept (+22 XP)</option>
+                            <option value="hard">Heroic (+32 XP)</option>
+                            <option value="epic">Legendary (+48 XP)</option>
+                        </select>
+                        <button type="submit" class="rpg-btn-gold px-4 py-2 text-xs shrink-0">
+                            Inscribe
+                        </button>
+                    </div>
+                </form>
+            `;
+        }
+
         function renderQuestCardHtml(q) {
             const diff = DIFFICULTY_META[q.difficulty] || DIFFICULTY_META.medium;
             const camp = q.campaignId ? state.campaigns.find(c => c.id === q.campaignId) : null;
-            const questTraits = (q.traitIds || [])
-                .map(tid => state.traits.find(t => t.id === tid))
-                .filter(Boolean);
             const subquests = Array.isArray(q.subquests) ? q.subquests : [];
-            const subDone = subquests.filter(s => s.completed).length;
+            const doneSq = subquests.filter(s => s.completed).length;
+
+            const traitBadges = (q.traitIds || [])
+                .map(tid => state.traits.find(t => t.id === tid))
+                .filter(Boolean)
+                .map(t => {
+                    const style = TRAIT_COLOR_STYLES[t.color] || TRAIT_COLOR_STYLES.amber;
+                    return `<span class="rpg-badge px-2 py-0.5 text-[10px] border ${style}">${escapeHtml(t.icon)} ${escapeHtml(t.name)}</span>`;
+                })
+                .join('');
 
             return `
-                <div class="quest-card-item rpg-panel p-4 ${q.completed ? 'opacity-70' : ''}">
+                <article class="quest-card-item rpg-scroll p-4 transition-all ${q.completed ? 'opacity-70' : ''}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3 min-w-0 flex-1">
                             <button
@@ -3839,46 +3862,68 @@
                             >
                                 ${q.completed ? '✓' : ''}
                             </button>
-                            <div class="min-w-0 flex-1">
+
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <h4 class="font-rpg text-sm sm:text-base font-black text-amber-950 dark:text-amber-100 leading-snug ${q.completed ? 'line-through opacity-75' : ''}">
+                                    ${escapeHtml(q.title)}
+                                </h4>
+
+                                <!-- Metadata & Trait Badges -->
                                 <div class="flex flex-wrap items-center gap-1.5">
-                                    <h4 class="font-rpg text-sm sm:text-base font-black text-amber-950 dark:text-amber-100 ${q.completed ? 'line-through opacity-75' : ''}">
-                                        ${escapeHtml(q.title)}
-                                    </h4>
                                     <span class="rpg-badge px-2 py-0.5 text-[10px] border ${diff.badgeClass}">
                                         ${diff.label}
                                     </span>
-                                    ${
-                                        subquests.length > 0
-                                            ? `<span class="rpg-badge px-2 py-0.5 text-[10px] bg-sky-500/15 border border-sky-600/40 text-sky-950 dark:text-sky-200">
-                                                ↳ ${subDone}/${subquests.length} Subquests
-                                               </span>`
-                                            : ''
-                                    }
+                                    <span class="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                                        ✨ +${q.xp} XP
+                                    </span>
+                                    <span class="font-mono text-[11px] font-bold text-yellow-800 dark:text-yellow-300 inline-flex items-center gap-0.5">
+                                        ${GOLD_COIN_SVG} +${q.gold}
+                                    </span>
                                     ${
                                         camp
-                                            ? `<button type="button" onclick="setView('campaign-detail', '${camp.id}')" class="rpg-badge px-2 py-0.5 text-[10px] bg-amber-500/15 border border-amber-700/35 text-amber-950 dark:text-amber-200 hover:border-amber-500">
+                                            ? `<button type="button" onclick="setView('campaign-detail', '${camp.id}')" class="rpg-badge px-2 py-0.5 text-[10px] bg-amber-500/15 border border-amber-700/35 hover:border-amber-500">
                                                 ${escapeHtml(camp.icon)} ${escapeHtml(camp.title)}
                                                </button>`
                                             : ''
                                     }
+                                    ${
+                                        q.dueToday
+                                            ? `<span class="rpg-badge px-2 py-0.5 text-[10px] bg-orange-500/20 border border-orange-500/45 text-orange-950 dark:text-orange-200">☀️ Today</span>`
+                                            : ''
+                                    }
+                                    ${
+                                        subquests.length > 0
+                                            ? `<span class="rpg-badge px-2 py-0.5 text-[10px] bg-sky-500/15 border border-sky-500/45 text-sky-950 dark:text-sky-200">
+                                                ↳ ${doneSq}/${subquests.length} Subquests
+                                               </span>`
+                                            : ''
+                                    }
+                                    ${traitBadges}
                                 </div>
 
+                                <!-- Scroll Notes Display -->
                                 ${
                                     q.notes
                                         ? `<div
                                             onclick="toggleInlineNoteEditor('${q.id}', true)"
                                             title="Click to edit scroll notes"
-                                            class="mt-1.5 px-2.5 py-1.5 rounded-sm bg-amber-950/5 dark:bg-slate-950/45 border-l-2 border-amber-600/60 font-lore text-sm text-amber-900/90 dark:text-amber-200/85 cursor-pointer hover:border-amber-500 whitespace-pre-line"
-                                           >📜 ${escapeHtml(q.notes)}</div>`
+                                            class="cursor-pointer font-lore text-sm text-amber-950/90 dark:text-amber-100/85 bg-amber-950/5 dark:bg-slate-950/45 border-l-2 border-amber-600/70 px-2.5 py-1.5 rounded-r-sm hover:bg-amber-950/10"
+                                           >
+                                            📝 ${escapeHtml(q.notes)}
+                                           </div>`
                                         : ''
                                 }
 
-                                <!-- Inline Note Editor (Hidden until 📝 or Note clicked) -->
-                                <form id="inline-note-form-${q.id}" onsubmit="saveInlineQuestNote(event, '${q.id}')" class="hidden mt-2 space-y-1.5">
+                                <!-- Inline Note Editor (Hidden by Default) -->
+                                <form
+                                    id="inline-note-form-${q.id}"
+                                    onsubmit="saveInlineQuestNote(event, '${q.id}')"
+                                    class="hidden pt-1 space-y-1.5"
+                                >
                                     <textarea
                                         rows="2"
-                                        placeholder="Inscribe tactical notes, links, or lore for this quest..."
-                                        class="rpg-input w-full px-2.5 py-1.5 text-xs font-lore"
+                                        placeholder="Inscribe tactical notes, links, or lore for this scroll..."
+                                        class="rpg-input w-full px-2.5 py-1.5 text-xs"
                                     >${escapeHtml(q.notes || '')}</textarea>
                                     <div class="flex items-center gap-1.5">
                                         <button type="submit" class="rpg-btn-gold px-2.5 py-1 text-[11px]">Save Note</button>
@@ -3886,177 +3931,483 @@
                                     </div>
                                 </form>
 
-                                <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
-                                    <span class="font-mono text-amber-800 dark:text-amber-300 font-semibold">✨ +${q.xp} XP</span>
-                                    <span class="font-mono text-yellow-800 dark:text-yellow-300 font-semibold inline-flex items-center gap-1">${GOLD_COIN_SVG} +${q.gold} Gold</span>
-                                    ${questTraits
-                                        .map(t => {
-                                            const cStyle = TRAIT_COLOR_STYLES[t.color] || TRAIT_COLOR_STYLES.amber;
-                                            return `
-                                                <button
-                                                    type="button"
-                                                    onclick="setTraitFilter('${t.id}')"
-                                                    title="Filter by ${escapeHtml(t.name)}"
-                                                    class="rpg-badge px-2 py-0.5 text-[10px] border ${cStyle}"
-                                                >
-                                                    ${escapeHtml(t.icon)} ${escapeHtml(t.name)}
-                                                </button>
-                                            `;
-                                        })
-                                        .join('')}
+                                <!-- Nested Subquests Tree -->
+                                ${
+                                    subquests.length > 0
+                                        ? `<div class="pl-3 border-l-2 border-amber-700/40 dark:border-amber-400/35 space-y-1.5 pt-1">
+                                            ${subquests
+                                                .map(
+                                                    sq => `
+                                                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-sm bg-amber-950/5 dark:bg-slate-950/50 border border-amber-700/20">
+                                                        <div class="flex items-center gap-2 min-w-0">
+                                                            <button
+                                                                type="button"
+                                                                onclick="toggleSubquestComplete('${q.id}', '${sq.id}', this)"
+                                                                class="rpg-checkbox !w-5 !h-5 text-xs ${sq.completed ? 'checked' : ''}"
+                                                            >
+                                                                ${sq.completed ? '✓' : ''}
+                                                            </button>
+                                                            <span class="font-rpg text-xs font-bold truncate ${sq.completed ? 'line-through opacity-65' : ''}">
+                                                                ↳ ${escapeHtml(sq.title)}
+                                                            </span>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onclick="deleteSubquest('${q.id}', '${sq.id}')"
+                                                            title="Remove Subquest"
+                                                            class="text-rose-800 dark:text-rose-300 text-xs px-1 hover:opacity-80 shrink-0"
+                                                        >
+                                                            ✕
+                                                        </button>
+                                                    </div>
+                                                `
+                                                )
+                                                .join('')}
+                                           </div>`
+                                        : ''
+                                }
+
+                                <!-- Inline Add Subquest Drawer -->
+                                <form
+                                    id="subquest-drawer-${q.id}"
+                                    onsubmit="submitInlineSubquest(event, '${q.id}')"
+                                    class="hidden pl-3 border-l-2 border-sky-500/50 flex items-center gap-1.5 pt-1"
+                                >
+                                    <input
+                                        type="text"
+                                        name="subquest-title"
+                                        required
+                                        placeholder="↳ Inscribe a nested subquest step..."
+                                        class="rpg-input flex-1 px-2.5 py-1 text-xs"
+                                    />
+                                    <button type="submit" class="rpg-btn-arcane px-2.5 py-1 text-[11px] shrink-0">+ Step</button>
                                     <button
                                         type="button"
-                                        onclick="toggleInlineNoteEditor('${q.id}')"
-                                        class="font-rpg text-[11px] font-bold text-amber-800 dark:text-amber-300 hover:underline"
+                                        onclick="document.getElementById('subquest-drawer-${q.id}').classList.add('hidden')"
+                                        class="rpg-btn-parchment px-2 py-1 text-[11px] shrink-0"
                                     >
-                                        ${q.notes ? '📝 Edit Note' : '📝 + Note'}
+                                        ✕
                                     </button>
-                                    <button
-                                        type="button"
-                                        onclick="toggleSubquestAddRow('${q.id}')"
-                                        class="font-rpg text-[11px] font-bold text-sky-800 dark:text-sky-300 hover:underline"
-                                    >
-                                        ↳ + Subquest
-                                    </button>
-                                </div>
+                                </form>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="toggleInlineNoteEditor('${q.id}')" title="Add / Edit Scroll Notes" class="p-1.5 text-amber-800 dark:text-amber-300 hover:bg-amber-900/10 rounded-sm">
+                        <!-- Scroll Quick Actions -->
+                        <div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                            <button
+                                type="button"
+                                onclick="toggleInlineNoteEditor('${q.id}')"
+                                title="Add or Edit Scroll Notes"
+                                class="p-1.5 text-xs text-amber-800 dark:text-amber-300 hover:bg-amber-900/10 rounded-sm"
+                            >
                                 📝
                             </button>
-                            <button type="button" onclick="toggleSubquestAddRow('${q.id}')" title="Add Nested Subquest" class="p-1.5 text-sky-800 dark:text-sky-300 hover:bg-sky-900/10 rounded-sm font-bold text-xs">
+                            <button
+                                type="button"
+                                onclick="toggleSubquestAddRow('${q.id}')"
+                                title="Add Nested Subquest"
+                                class="p-1.5 text-xs font-rpg font-bold text-sky-800 dark:text-sky-300 hover:bg-sky-900/10 rounded-sm"
+                            >
                                 ↳+
                             </button>
-                            <button type="button" onclick="toggleQuestDueToday('${q.id}')" title="${q.dueToday ? 'Unpin from Today' : 'Pin to Today'}" class="p-1.5 text-amber-800 dark:text-amber-300 hover:bg-amber-900/10 rounded-sm ${q.dueToday ? '' : 'opacity-45 hover:opacity-100'}">
+                            <button
+                                type="button"
+                                onclick="toggleQuestDueToday('${q.id}')"
+                                title="${q.dueToday ? 'Unpin from Today' : 'Pin to Today'}"
+                                class="p-1.5 text-xs ${q.dueToday ? 'opacity-100' : 'opacity-45 hover:opacity-90'} hover:bg-amber-900/10 rounded-sm"
+                            >
                                 ☀️
                             </button>
-                            <button type="button" onclick="openEditQuestModal('${q.id}')" title="Amend Scroll" class="p-1.5 text-amber-800 dark:text-amber-300 hover:bg-amber-900/10 rounded-sm">
+                            <button
+                                type="button"
+                                onclick="openEditQuestModal('${q.id}')"
+                                title="Amend Quest Scroll"
+                                class="p-1.5 text-xs text-amber-800 dark:text-amber-300 hover:bg-amber-900/10 rounded-sm"
+                            >
                                 ✏️
                             </button>
-                            <button type="button" onclick="deleteQuest('${q.id}')" title="Burn Scroll" class="p-1.5 text-rose-800 dark:text-rose-300 hover:bg-rose-900/15 rounded-sm">
+                            <button
+                                type="button"
+                                onclick="deleteQuest('${q.id}')"
+                                title="Burn Quest Scroll"
+                                class="p-1.5 text-xs text-rose-800 dark:text-rose-300 hover:bg-rose-900/10 rounded-sm"
+                            >
                                 🗑️
                             </button>
                         </div>
                     </div>
-
-                    <!-- Nested Subquests Tree -->
-                    <div
-                        id="subquest-drawer-${q.id}"
-                        class="${subquests.length > 0 ? '' : 'hidden'} ml-7 sm:ml-9 mt-3 pl-3 border-l-2 border-amber-700/40 dark:border-amber-400/35 space-y-1.5"
-                    >
-                        ${subquests
-                            .map(
-                                sq => `
-                                <div class="flex items-center justify-between gap-2 py-1 px-2 rounded-sm bg-amber-950/5 dark:bg-slate-950/45 border border-amber-700/20">
-                                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                                        <button
-                                            type="button"
-                                            onclick="toggleSubquestComplete('${q.id}', '${sq.id}', this)"
-                                            aria-label="Complete Subquest"
-                                            class="w-4 h-4 rounded-xs border border-amber-700 dark:border-amber-400 flex items-center justify-center text-[10px] shrink-0 transition-colors ${
-                                                sq.completed
-                                                    ? 'bg-amber-500 text-amber-950 font-black border-amber-300'
-                                                    : 'bg-amber-50/70 dark:bg-slate-900 hover:border-amber-400'
-                                            }"
-                                        >
-                                            ${sq.completed ? '✓' : ''}
-                                        </button>
-                                        <span class="font-rpg text-xs font-bold text-amber-950 dark:text-amber-100 truncate ${
-                                            sq.completed ? 'line-through opacity-60' : ''
-                                        }">
-                                            ${escapeHtml(sq.title)}
-                                        </span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onclick="deleteSubquest('${q.id}', '${sq.id}')"
-                                        title="Remove Subquest"
-                                        class="text-[11px] text-rose-800 dark:text-rose-300 opacity-70 hover:opacity-100 px-1 shrink-0"
-                                    >
-                                        ✕
-                                    </button>
-                                </div>
-                            `
-                            )
-                            .join('')}
-
-                        <!-- Quick Inline Add Nested Subquest -->
-                        <form onsubmit="submitInlineSubquest(event, '${q.id}')" class="flex items-center gap-1.5 pt-0.5">
-                            <input
-                                name="subquest-title"
-                                type="text"
-                                required
-                                placeholder="↳ Inscribe nested subquest..."
-                                class="rpg-input flex-1 px-2.5 py-1 text-xs"
-                            />
-                            <button type="submit" class="rpg-btn-parchment px-2.5 py-1 text-[11px] shrink-0">
-                                + Add
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                </article>
             `;
         }
 
-        function renderInlineQuestBarHtml(defaultCampaignId = null, defaultDueToday = false) {
-            return `
-                <form onsubmit="submitInlineQuest(event, ${defaultCampaignId ? `'${defaultCampaignId}'` : 'null'}, ${defaultDueToday})" class="rpg-panel p-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <input
-                        name="inline-title"
-                        type="text"
-                        required
-                        placeholder="✒️ Quick-inscribe a new quest scroll..."
-                        class="rpg-input flex-1 px-3 py-2 text-xs sm:text-sm"
-                    />
-                    <div class="flex items-center gap-2">
-                        <select name="inline-diff" class="rpg-input px-2.5 py-2 text-xs">
-                            <option value="easy">Novice (+15 XP)</option>
-                            <option value="medium" selected>Adept (+22 XP)</option>
-                            <option value="hard">Heroic (+32 XP)</option>
-                            <option value="epic">Legendary (+48 XP)</option>
-                        </select>
-                        <button type="submit" class="rpg-btn-gold px-3.5 py-2 text-xs whitespace-nowrap">
-                            + Inscribe
-                        </button>
+        /* =====================================================================
+           HALL OF HEROIC DEEDS & CUSTOM BADGES
+           ===================================================================== */
+        let badgesResetArmed = false;
+
+        function handleResetBadgesClick() {
+            const btn = document.getElementById('reset-badges-btn');
+            if (!badgesResetArmed) {
+                badgesResetArmed = true;
+                playSfx('click');
+                if (btn) {
+                    btn.textContent = '⚠️ Confirm Reset?';
+                    btn.classList.add('border-rose-500');
+                }
+                return;
+            }
+
+            badgesResetArmed = false;
+            const p = state.player;
+            const f = state.familiar;
+
+            state.badgeResetBaseline = {
+                completedCount: p.completedCount,
+                streak: p.streak,
+                gold: p.gold,
+                bond: f.bond,
+                rewardHistoryCount: (state.rewardHistory || []).length,
+                level: p.level
+            };
+
+            (state.customBadges || []).forEach(cb => {
+                cb.unlocked = false;
+                if (cb.ruleType === 'quests') cb.resetOffset = p.completedCount;
+                else if (cb.ruleType === 'level') cb.resetOffset = p.level;
+                else if (cb.ruleType === 'gold') cb.resetOffset = p.gold;
+                else if (cb.ruleType === 'streak') cb.resetOffset = p.streak;
+                else cb.resetOffset = 0;
+            });
+
+            saveState();
+            renderAll();
+            playSfx('spell');
+            showToast('🔄 Hall of Heroic Deeds badges reset! Earn new deeds to unlock them again.', 'arcane');
+        }
+
+        function toggleCustomBadgeRuleFields(prefix = 'nb') {
+            const ruleEl = document.getElementById(`${prefix}-rule`);
+            const targetWrap = document.getElementById(`${prefix}-target-wrap`);
+            if (!ruleEl || !targetWrap) return;
+            if (ruleEl.value === 'manual') {
+                targetWrap.classList.add('hidden');
+            } else {
+                targetWrap.classList.remove('hidden');
+            }
+        }
+
+        function openNewBadgeModal() {
+            playSfx('click');
+            const icons = ['🏅', '🎖️', '🏆', '🌟', '💎', '🐉', '🔮', '⚔️', '🛡️', '📜', '🔥', '🦄', '⚡', '👑'];
+            openModal(`
+                <form onsubmit="submitNewBadge(event)" class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber-700/25 dark:border-amber-400/20 pb-2.5">
+                        <h3 class="font-rpg text-lg font-black text-amber-950 dark:text-amber-100">🏅 Forge Custom Heroic Badge</h3>
+                        <button type="button" onclick="closeModal()" class="text-amber-800 dark:text-amber-300 text-lg font-bold">✕</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block font-rpg text-xs font-bold mb-1">Badge Title</label>
+                            <input id="nb-name" type="text" required maxlength="26" placeholder="e.g., Deep Work Titan, Inbox Zero..." class="rpg-input w-full px-3.5 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block font-rpg text-xs font-bold mb-1">Crest Emblem</label>
+                            <select id="nb-icon" class="rpg-input w-full px-3 py-2 text-sm">
+                                ${icons.map(ic => `<option value="${ic}">${ic}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-rpg text-xs font-bold mb-1">Deed Description / Requirement</label>
+                        <input id="nb-desc" type="text" required maxlength="48" placeholder="e.g., Complete 10 focus sessions or finish a major milestone" class="rpg-input w-full px-3.5 py-2 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-rpg text-xs font-bold mb-1">Unlock Trigger</label>
+                            <select id="nb-rule" onchange="toggleCustomBadgeRuleFields('nb')" class="rpg-input w-full px-3 py-2 text-sm">
+                                <option value="manual" selected>Manual Milestone (Click to Unlock)</option>
+                                <option value="quests">Auto: Vanquish Quests</option>
+                                <option value="level">Auto: Reach Adventurer Level</option>
+                                <option value="gold">Auto: Amass Gold Purse</option>
+                                <option value="streak">Auto: Achieve Day Streak</option>
+                            </select>
+                        </div>
+                        <div id="nb-target-wrap" class="hidden">
+                            <label class="block font-rpg text-xs font-bold mb-1">Target Threshold</label>
+                            <input id="nb-target" type="number" min="1" max="99999" value="10" class="rpg-input w-full px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+                    <label class="flex items-center gap-2 font-rpg text-xs font-bold cursor-pointer">
+                        <input id="nb-unlocked" type="checkbox" class="w-4 h-4 accent-amber-600" />
+                        <span>✨ Start as Unlocked (Already Earned)</span>
+                    </label>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="rpg-btn-parchment px-4 py-2 text-xs">Cancel</button>
+                        <button type="submit" class="rpg-btn-gold px-4 py-2 text-xs">Forge Badge</button>
                     </div>
                 </form>
-            `;
+            `);
+        }
+
+        function submitNewBadge(e) {
+            e.preventDefault();
+            const name = document.getElementById('nb-name').value.trim();
+            const desc = document.getElementById('nb-desc').value.trim();
+            if (!name || !desc) return;
+            const icon = document.getElementById('nb-icon').value;
+            const ruleType = document.getElementById('nb-rule').value || 'manual';
+            const target = Math.max(1, parseInt(document.getElementById('nb-target').value, 10) || 1);
+            const unlocked = document.getElementById('nb-unlocked').checked;
+
+            if (!Array.isArray(state.customBadges)) state.customBadges = [];
+            state.customBadges.push({
+                id: 'badge-' + Date.now(),
+                icon,
+                name,
+                desc,
+                ruleType,
+                target,
+                unlocked,
+                resetOffset: 0
+            });
+
+            saveState();
+            closeModal();
+            renderAll();
+            playSfx(unlocked ? 'levelup' : 'spell');
+            showToast(`🏅 Custom badge "${icon} ${name}" forged in the Hall of Heroic Deeds!`, 'gold');
+        }
+
+        function openManageCustomBadgeModal(badgeId) {
+            const badge = (state.customBadges || []).find(b => b.id === badgeId);
+            if (!badge) return;
+            playSfx('click');
+            const icons = ['🏅', '🎖️', '🏆', '🌟', '💎', '🐉', '🔮', '⚔️', '🛡️', '📜', '🔥', '🦄', '⚡', '👑'];
+            const isCurrentlyUnlocked = evaluateCustomBadgeUnlocked(badge);
+
+            openModal(`
+                <form onsubmit="submitEditCustomBadge(event, '${badge.id}')" class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber-700/25 dark:border-amber-400/20 pb-2.5">
+                        <h3 class="font-rpg text-lg font-black text-amber-950 dark:text-amber-100">${escapeHtml(badge.icon)} Manage Custom Badge</h3>
+                        <button type="button" onclick="closeModal()" class="text-amber-800 dark:text-amber-300 text-lg font-bold">✕</button>
+                    </div>
+
+                    <div class="rpg-panel p-3 flex items-center justify-between gap-3">
+                        <div>
+                            <div class="font-rpg text-xs font-bold">
+                                Status: ${isCurrentlyUnlocked ? '<span class="text-emerald-700 dark:text-emerald-300">✨ Unlocked</span>' : '<span class="opacity-75">🔒 Locked</span>'}
+                            </div>
+                            <div class="font-lore text-xs opacity-80">Toggle earned state directly or amend the badge below.</div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="toggleCustomBadgeUnlocked('${badge.id}')"
+                            class="${isCurrentlyUnlocked ? 'rpg-btn-parchment' : 'rpg-btn-gold'} px-3 py-1.5 text-xs shrink-0"
+                        >
+                            ${isCurrentlyUnlocked ? '🔒 Lock Badge' : '✨ Unlock Badge'}
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block font-rpg text-xs font-bold mb-1">Badge Title</label>
+                            <input id="eb-name" type="text" required maxlength="26" value="${escapeHtml(badge.name)}" class="rpg-input w-full px-3.5 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block font-rpg text-xs font-bold mb-1">Crest Emblem</label>
+                            <select id="eb-icon" class="rpg-input w-full px-3 py-2 text-sm">
+                                ${icons.map(ic => `<option value="${ic}" ${badge.icon === ic ? 'selected' : ''}>${ic}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-rpg text-xs font-bold mb-1">Deed Description</label>
+                        <input id="eb-desc" type="text" required maxlength="48" value="${escapeHtml(badge.desc)}" class="rpg-input w-full px-3.5 py-2 text-sm" />
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-rpg text-xs font-bold mb-1">Unlock Trigger</label>
+                            <select id="eb-rule" onchange="toggleCustomBadgeRuleFields('eb')" class="rpg-input w-full px-3 py-2 text-sm">
+                                <option value="manual" ${badge.ruleType === 'manual' ? 'selected' : ''}>Manual Milestone (Click to Unlock)</option>
+                                <option value="quests" ${badge.ruleType === 'quests' ? 'selected' : ''}>Auto: Vanquish Quests</option>
+                                <option value="level" ${badge.ruleType === 'level' ? 'selected' : ''}>Auto: Reach Adventurer Level</option>
+                                <option value="gold" ${badge.ruleType === 'gold' ? 'selected' : ''}>Auto: Amass Gold Purse</option>
+                                <option value="streak" ${badge.ruleType === 'streak' ? 'selected' : ''}>Auto: Achieve Day Streak</option>
+                            </select>
+                        </div>
+                        <div id="eb-target-wrap" class="${badge.ruleType === 'manual' ? 'hidden' : ''}">
+                            <label class="block font-rpg text-xs font-bold mb-1">Target Threshold</label>
+                            <input id="eb-target" type="number" min="1" max="99999" value="${badge.target || 10}" class="rpg-input w-full px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-2">
+                        <button type="button" onclick="deleteCustomBadge('${badge.id}')" class="rpg-btn-parchment px-3 py-2 text-xs text-rose-900 dark:text-rose-200">
+                            🗑️ Delete Badge
+                        </button>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal()" class="rpg-btn-parchment px-4 py-2 text-xs">Cancel</button>
+                            <button type="submit" class="rpg-btn-gold px-4 py-2 text-xs">Save Badge</button>
+                        </div>
+                    </div>
+                </form>
+            `);
+        }
+
+        function toggleCustomBadgeUnlocked(badgeId) {
+            const badge = (state.customBadges || []).find(b => b.id === badgeId);
+            if (!badge) return;
+            const currently = evaluateCustomBadgeUnlocked(badge);
+            badge.unlocked = !currently;
+            if (!badge.unlocked && badge.ruleType !== 'manual') {
+                const p = state.player;
+                if (badge.ruleType === 'quests') badge.resetOffset = p.completedCount;
+                else if (badge.ruleType === 'level') badge.resetOffset = p.level;
+                else if (badge.ruleType === 'gold') badge.resetOffset = p.gold;
+                else if (badge.ruleType === 'streak') badge.resetOffset = p.streak;
+            }
+            saveState();
+            closeModal();
+            renderAll();
+            playSfx(badge.unlocked ? 'levelup' : 'click');
+            showToast(
+                badge.unlocked ? `🏅 Badge unlocked: ${badge.icon} ${badge.name}!` : `🔒 Badge locked: ${badge.name}.`,
+                badge.unlocked ? 'gold' : 'arcane'
+            );
+        }
+
+        function submitEditCustomBadge(e, badgeId) {
+            e.preventDefault();
+            const badge = (state.customBadges || []).find(b => b.id === badgeId);
+            if (!badge) return;
+            const name = document.getElementById('eb-name').value.trim();
+            const desc = document.getElementById('eb-desc').value.trim();
+            if (!name || !desc) return;
+            badge.name = name;
+            badge.icon = document.getElementById('eb-icon').value;
+            badge.desc = desc;
+            badge.ruleType = document.getElementById('eb-rule').value || 'manual';
+            badge.target = Math.max(1, parseInt(document.getElementById('eb-target').value, 10) || 1);
+            saveState();
+            closeModal();
+            renderAll();
+            playSfx('spell');
+            showToast(`🏅 Custom badge "${badge.name}" updated!`, 'gold');
+        }
+
+        function deleteCustomBadge(badgeId) {
+            playSfx('click');
+            state.customBadges = (state.customBadges || []).filter(b => b.id !== badgeId);
+            saveState();
+            closeModal();
+            renderAll();
+            showToast('🗑️ Custom badge removed from the Hall.', 'warn');
+        }
+
+        function evaluateCustomBadgeUnlocked(cb) {
+            if (cb.unlocked) return true;
+            const p = state.player;
+            const offset = cb.resetOffset || 0;
+            const target = cb.target || 1;
+            if (cb.ruleType === 'quests') return p.completedCount - offset >= target;
+            if (cb.ruleType === 'level') return p.level - offset >= target;
+            if (cb.ruleType === 'gold') return p.gold - offset >= target;
+            if (cb.ruleType === 'streak') return p.streak - offset >= target;
+            return false;
         }
 
         function renderAchievementsStripHtml() {
+            badgesResetArmed = false;
             const badgeCoinsSvg = GOLD_COINS_SVG.replace('w-4 h-4', 'w-6 h-6');
             const singleCoinBadgeSvg = GOLD_COIN_SVG.replace('w-4 h-4', 'w-6 h-6');
-            const badges = [
-                { icon: '⚔️', name: 'First Blood', desc: 'Complete 1+ quest', unlocked: state.player.completedCount >= 1 },
-                { icon: '🔥', name: 'Flame Keeper', desc: '3+ day streak', unlocked: state.player.streak >= 3 },
-                { icon: singleCoinBadgeSvg, name: "Dragon's Hoard", desc: 'Hold 50+ Gold', unlocked: state.player.gold >= 50 },
-                { icon: '🦉', name: 'Soulbound', desc: '70%+ Familiar Bond', unlocked: state.familiar.bond >= 70 },
-                { icon: badgeCoinsSvg, name: 'Patron of Leisure', desc: 'Claim a Custom Reward', unlocked: (state.rewardHistory || []).length >= 1 },
-                { icon: '👑', name: 'Ascendant Hero', desc: 'Reach Level 2+', unlocked: state.player.level >= 2 }
+            const p = state.player;
+            const f = state.familiar;
+            const base = state.badgeResetBaseline;
+
+            const firstBloodUnlocked = base ? p.completedCount - base.completedCount >= 1 : p.completedCount >= 1;
+            const flameKeeperUnlocked = base
+                ? Math.max(p.streak - base.streak, base.streak < 3 ? p.streak : 0) >= 3
+                : p.streak >= 3;
+            const dragonsHoardUnlocked = base
+                ? (base.gold >= 50 ? p.gold >= base.gold + 50 : p.gold >= 50)
+                : p.gold >= 50;
+            const soulboundUnlocked = base
+                ? (base.bond >= 70 ? f.bond >= Math.min(100, base.bond + 12) : f.bond >= 70)
+                : f.bond >= 70;
+            const patronUnlocked = base
+                ? (state.rewardHistory || []).length - base.rewardHistoryCount >= 1
+                : (state.rewardHistory || []).length >= 1;
+            const ascendantUnlocked = base
+                ? (base.level >= 2 ? p.level >= base.level + 1 : p.level >= 2)
+                : p.level >= 2;
+
+            const builtInBadges = [
+                { icon: '⚔️', name: 'First Blood', desc: 'Complete 1+ quest', unlocked: firstBloodUnlocked, isCustom: false },
+                { icon: '🔥', name: 'Flame Keeper', desc: '3+ day streak', unlocked: flameKeeperUnlocked, isCustom: false },
+                { icon: singleCoinBadgeSvg, name: "Dragon's Hoard", desc: 'Hold 50+ Gold', unlocked: dragonsHoardUnlocked, isCustom: false },
+                { icon: '🦉', name: 'Soulbound', desc: '70%+ Familiar Bond', unlocked: soulboundUnlocked, isCustom: false },
+                { icon: badgeCoinsSvg, name: 'Patron of Leisure', desc: 'Claim a Custom Reward', unlocked: patronUnlocked, isCustom: false },
+                { icon: '👑', name: 'Ascendant Hero', desc: 'Reach Level 2+', unlocked: ascendantUnlocked, isCustom: false }
             ];
+
+            const customBadges = (state.customBadges || []).map(cb => ({
+                id: cb.id,
+                icon: escapeHtml(cb.icon),
+                name: escapeHtml(cb.name),
+                desc: escapeHtml(cb.desc),
+                unlocked: evaluateCustomBadgeUnlocked(cb),
+                isCustom: true
+            }));
+
+            const badges = [...builtInBadges, ...customBadges];
             const unlockedCount = badges.filter(b => b.unlocked).length;
 
             return `
                 <div class="rpg-panel p-4 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-rpg text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                            🏆 Hall of Heroic Deeds & Badges (${unlockedCount} / ${badges.length})
-                        </h3>
-                        <span class="font-mono text-xs text-amber-800 dark:text-amber-300">
-                            ${state.player.completedCount} Quests Vanquished
-                        </span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-rpg text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                                🏆 Hall of Heroic Deeds & Badges (${unlockedCount} / ${badges.length})
+                            </h3>
+                            <span class="font-mono text-[11px] text-amber-800/85 dark:text-amber-300/80">
+                                • ${p.completedCount} Quests Vanquished
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button
+                                type="button"
+                                onclick="openNewBadgeModal()"
+                                class="rpg-btn-gold px-2.5 py-1 text-[11px]"
+                            >
+                                + Forge Badge
+                            </button>
+                            <button
+                                type="button"
+                                id="reset-badges-btn"
+                                onclick="handleResetBadgesClick()"
+                                title="Reset all earned & custom badges to locked"
+                                class="rpg-btn-parchment px-2.5 py-1 text-[11px] text-rose-900 dark:text-rose-200"
+                            >
+                                🔄 Reset Badges
+                            </button>
+                        </div>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
                         ${badges
                             .map(
                                 b => `
-                                <div title="${b.desc}" class="p-2 rounded-sm border text-center transition-all ${
-                                    b.unlocked
-                                        ? 'border-amber-500/70 bg-amber-500/15 text-amber-950 dark:text-amber-100 shadow-sm'
-                                        : 'border-amber-700/20 bg-amber-950/5 dark:bg-slate-950/40 opacity-45 grayscale'
-                                }">
+                                <div
+                                    ${b.isCustom ? `onclick="openManageCustomBadgeModal('${b.id}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' ') openManageCustomBadgeModal('${b.id}')"` : ''}
+                                    title="${b.desc}${b.isCustom ? ' (Click to unlock, edit, or delete)' : ''}"
+                                    class="relative p-2 rounded-sm border text-center transition-all ${b.isCustom ? 'cursor-pointer hover:border-amber-400' : ''} ${
+                                        b.unlocked
+                                            ? 'border-amber-500/70 bg-amber-500/15 text-amber-950 dark:text-amber-100 shadow-sm'
+                                            : 'border-amber-700/20 bg-amber-950/5 dark:bg-slate-950/40 opacity-45 grayscale'
+                                    }"
+                                >
+                                    ${b.isCustom ? `<span class="absolute top-1 right-1 text-[9px] font-rpg font-bold text-amber-700 dark:text-amber-300">★</span>` : ''}
                                     <div class="text-xl leading-none flex items-center justify-center h-6">${b.icon}</div>
                                     <div class="font-rpg text-[11px] font-bold mt-1 truncate">${b.name}</div>
                                     <div class="text-[10px] opacity-80 truncate">${b.desc}</div>
@@ -4623,7 +4974,6 @@
                 </section>
 
                 <div class="rpg-scroll p-6 sm:p-8 max-w-xl mx-auto text-center space-y-6">
-                    <!-- Optional Quest Focus Binding -->
                     <div class="text-left">
                         <label class="block font-rpg text-xs font-bold mb-1 text-amber-900 dark:text-amber-300">🎯 Channel Focus Toward Quest (Optional)</label>
                         <select onchange="setFocusedQuest(this.value)" class="rpg-input w-full px-3 py-2 text-xs sm:text-sm">
@@ -4844,7 +5194,6 @@
 
                 <!-- Incoming Slack Messages -> Quest Scrolls -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Method 1: Live Slack Channel Scrying (Bot Token + Channel ID) -->
                     <form onsubmit="handleSaveIncomingSlackConfig(event)" class="rpg-scroll p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-rpg text-base font-black text-amber-950 dark:text-amber-100">🔮 Incoming Slack Channel Scrying</h3>
@@ -4910,7 +5259,7 @@
                         </div>
                     </form>
 
-                    <!-- Method 2 & 3: Instant Slack Message / JSON Transmuter & URL Deep-Link -->
+                    <!-- Instant Slack Message / JSON Transmuter & URL Deep-Link -->
                     <div class="space-y-5">
                         <form onsubmit="handlePasteSlackMessages(event)" class="rpg-panel p-5 space-y-3">
                             <div class="flex items-center justify-between gap-2">
