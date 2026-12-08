@@ -586,6 +586,17 @@
                             <!-- Rendered dynamically by renderTopbarStats() -->
                         </div>
 
+                        <!-- Quick Spellbook Trigger -->
+                        <button
+                            type="button"
+                            onclick="openSpellbookModal()"
+                            title="Open Arcane Spellbook & Cast Spells"
+                            class="rpg-btn-arcane px-2.5 py-1.5 text-xs flex items-center gap-1"
+                        >
+                            <span>🪄</span>
+                            <span class="hidden sm:inline">Spellbook</span>
+                        </button>
+
                         <!-- Linked Top-Bar Chronos Sandglass Timer -->
                         <div
                             id="topbar-chronos-widget"
@@ -761,6 +772,57 @@
             purple: 'bg-purple-500/20 text-purple-950 dark:text-purple-200 border-purple-500/50',
             amber: 'bg-amber-500/25 text-amber-950 dark:text-amber-200 border-amber-500/55'
         };
+
+        const ARCANE_SPELLS = [
+            {
+                id: 'astral-surge',
+                name: 'Astral Surge',
+                icon: '✨',
+                mpCost: 20,
+                school: 'Divination',
+                desc: 'Infuse your quill with starlight to grant 2× XP on the next quest you vanquish.'
+            },
+            {
+                id: 'mend-vitality',
+                name: 'Mend Vitality',
+                icon: '❤️',
+                mpCost: 25,
+                school: 'Restoration',
+                desc: 'Channel warm golden light through your aura to restore +30 Life immediately.'
+            },
+            {
+                id: 'alchemists-transmutation',
+                name: "Alchemist's Transmutation",
+                icon: '🪙',
+                mpCost: 30,
+                school: 'Transmutation',
+                desc: 'Crystallize raw ambient Mana into +25 gleaming Gold Sovereigns.'
+            },
+            {
+                id: 'familiar-awakening',
+                name: "Familiar's Awakening",
+                icon: '🦉',
+                mpCost: 20,
+                school: 'Conjuration',
+                desc: 'Share an arcane telepathic pulse that boosts your Familiar Bond by +18%.'
+            },
+            {
+                id: 'chronos-warp',
+                name: 'Chronos Warp',
+                icon: '⏳',
+                mpCost: 25,
+                school: 'Chronomancy',
+                desc: 'Accelerate the Astral Sandglass by 5 minutes (or complete it if ≤ 5m remain).'
+            },
+            {
+                id: 'arcane-smite',
+                name: 'Arcane Smite',
+                icon: '⚡',
+                mpCost: 40,
+                school: 'Evocation',
+                desc: 'Strike down your top active quest scroll with celestial lightning for full XP & Gold.'
+            }
+        ];
 
         /* =====================================================================
            DEFAULT APPLICATION STATE & PERSISTENCE
@@ -1479,26 +1541,40 @@
                 `;
             };
 
-            const isCampaignSectionActive = state.activeView === 'campaigns' || state.activeView === 'campaign-detail';
+            const spellbookNavBtn = `
+                <button
+                    type="button"
+                    onclick="openSpellbookModal()"
+                    title="Arcane Spellbook (${state.player.mp}/${state.player.maxMp} MP)"
+                    class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-sm border border-transparent hover:bg-sky-500/15 text-sky-900 dark:text-sky-200 text-left transition-colors"
+                >
+                    <span class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-5 text-center shrink-0 flex items-center justify-center">🪄</span>
+                        ${!isCollapsed ? `<span class="font-rpg text-xs font-bold truncate">Arcane Spellbook</span>` : ''}
+                    </span>
+                    ${!isCollapsed ? `<span class="rpg-badge text-[10px] px-1.5 py-0.2 bg-sky-500/20 text-sky-950 dark:text-sky-200">${state.player.mp} MP</span>` : ''}
+                </button>
+            `;
 
+            const isCampaignSectionActive = state.activeView === 'campaigns' || state.activeView === 'campaign-detail';
             let campaignSubmenuHtml = '';
             if (!isCollapsed && state.campaignsDropdownOpen) {
                 const itemsHtml = state.campaigns
                     .map((camp) => {
-                        const count = activeQuests.filter((q) => q.campaignId === camp.id).length;
-                        const activeSub = state.activeView === 'campaign-detail' && state.activeCampaignId === camp.id;
+                        const count = state.quests.filter((q) => !q.completed && q.campaignId === camp.id).length;
+                        const activeCamp = state.activeView === 'campaign-detail' && state.activeCampaignId === camp.id;
                         return `
                             <button
                                 type="button"
                                 onclick="setView('campaign-detail', '${camp.id}')"
-                                class="w-full flex items-center justify-between gap-2 pl-7 pr-2.5 py-1.5 rounded-sm text-xs transition-colors ${
-                                    activeSub
-                                        ? 'bg-amber-500/25 font-bold text-amber-950 dark:text-amber-100'
-                                        : 'text-amber-900/85 dark:text-amber-200/75 hover:bg-amber-500/15'
+                                class="w-full flex items-center justify-between gap-2 pl-7 pr-2.5 py-1.5 rounded-sm text-left text-xs transition-colors ${
+                                    activeCamp
+                                        ? 'bg-amber-500/25 text-amber-950 dark:text-amber-100 font-bold'
+                                        : 'text-amber-900/80 dark:text-amber-200/75 hover:bg-amber-500/10'
                                 }"
                             >
                                 <span class="truncate">${escapeHtml(camp.icon)} ${escapeHtml(camp.title)}</span>
-                                <span class="text-[10px] opacity-80">${count}</span>
+                                <span class="text-[10px] opacity-75">${count}</span>
                             </button>
                         `;
                     })
@@ -1554,6 +1630,7 @@
                 </div>
 
                 ${renderItemBtn(navItems[3])}
+                ${spellbookNavBtn}
                 ${renderItemBtn(navItems[4])}
                 ${renderItemBtn(navItems[5])}
                 ${renderItemBtn(navItems[6])}
@@ -2199,7 +2276,7 @@
         function openCharacterModal() {
             characterResetArmed = false;
             const p = state.player;
-            const presetAvatars = ['🧙‍♂️', '🧙‍♀️', '🧝‍♂️', '🧝‍♀️', ' Paladin' && '🛡️', '🗡️', '🧛‍♂️', '🧚‍♀️', '🤴', '👸'];
+            const presetAvatars = ['🧙‍♂️', '🧙‍♀️', '🧝‍♂️', '🧝‍♀️', '🛡️', '🗡️', '🧛‍♂️', '🧚‍♀️', '🤴', '👸'];
 
             openModal(`
                 <div class="space-y-4">
@@ -2362,6 +2439,179 @@
             playSfx('spell');
             showToast(`🧙‍♂️ Chronicle updated for <strong>${escapeHtml(state.player.name)}</strong>!`, 'gold');
             renderAll();
+        }
+
+        /* =====================================================================
+           ARCANE SPELLBOOK & SPELLCASTING ENGINE
+           ===================================================================== */
+        function getSpellEffectiveCost(spell) {
+            // Arcane Mages channel spells with -3 MP efficiency (minimum 5 MP)
+            if (state.player.classId === 'mage') {
+                return Math.max(5, spell.mpCost - 3);
+            }
+            return spell.mpCost;
+        }
+
+        function castArcaneSpell(spellId, event = null, reopenSpellbook = false) {
+            const spell = ARCANE_SPELLS.find((s) => s.id === spellId);
+            if (!spell) return;
+
+            const cost = getSpellEffectiveCost(spell);
+            if (state.player.mp < cost) {
+                playSfx('click');
+                showToast(`💧 Not enough Mana! You need <strong>${cost} MP</strong> to cast <strong>${escapeHtml(spell.name)}</strong>.`, 'danger');
+                return;
+            }
+
+            if (spell.id === 'astral-surge' && state.doubleXpActive) {
+                playSfx('click');
+                showToast('✨ <strong>Astral Surge</strong> (2× XP) is already active for your next quest!', 'info');
+                return;
+            }
+
+            if (spell.id === 'mend-vitality' && state.player.hp >= state.player.maxHp) {
+                playSfx('click');
+                showToast('❤️ Your Life is already at full capacity!', 'info');
+                return;
+            }
+
+            if (spell.id === 'familiar-awakening' && state.familiar.bond >= state.familiar.maxBond) {
+                playSfx('click');
+                showToast(`🐾 <strong>${escapeHtml(state.familiar.name)}</strong>'s bond is already at 100%!`, 'info');
+                return;
+            }
+
+            let targetSmiteQuest = null;
+            if (spell.id === 'arcane-smite') {
+                targetSmiteQuest =
+                    state.quests.find((q) => !q.completed && q.dueToday) ||
+                    state.quests.find((q) => !q.completed);
+                if (!targetSmiteQuest) {
+                    playSfx('click');
+                    showToast('⚔️ No active quest scrolls remain to smite!', 'info');
+                    return;
+                }
+            }
+
+            // Deduct Mana and unleash the spell
+            state.player.mp = Math.max(0, state.player.mp - cost);
+            playSfx('spell');
+            spawnDustMotes(event);
+
+            if (spell.id === 'astral-surge') {
+                state.doubleXpActive = true;
+                showToast(`✨ Cast <strong>Astral Surge</strong> (-${cost} MP)! Next vanquished quest grants <strong>2× XP</strong>!`, 'arcane');
+            } else if (spell.id === 'mend-vitality') {
+                const beforeHp = state.player.hp;
+                state.player.hp = Math.min(state.player.maxHp, state.player.hp + 30);
+                const healed = state.player.hp - beforeHp;
+                showToast(`❤️ Cast <strong>Mend Vitality</strong> (-${cost} MP)! Restored <strong>+${healed} Life</strong>!`, 'arcane');
+            } else if (spell.id === 'alchemists-transmutation') {
+                state.player.gold += 25;
+                showToast(`🪙 Cast <strong>Alchemist's Transmutation</strong> (-${cost} MP)! Conjured <strong>+25 Gold</strong>!`, 'gold');
+            } else if (spell.id === 'familiar-awakening') {
+                const bondGain = state.player.classId === 'druid' ? 24 : 18;
+                state.familiar.bond = Math.min(state.familiar.maxBond, state.familiar.bond + bondGain);
+                state.familiar.mood = state.familiar.bond >= 90 ? 'Radiant & Devoted' : 'Awakened by Starlight';
+                showToast(`🦉 Cast <strong>Familiar's Awakening</strong> (-${cost} MP)! <strong>${escapeHtml(state.familiar.name)}</strong> gained +${bondGain}% Bond!`, 'arcane');
+            } else if (spell.id === 'chronos-warp') {
+                if (state.timerSeconds <= 300) {
+                    saveState();
+                    completeChronosSession();
+                    if (reopenSpellbook) openSpellbookModal();
+                    return;
+                }
+                state.timerSeconds -= 300;
+                updateChronosDisplay();
+                showToast(`⏳ Cast <strong>Chronos Warp</strong> (-${cost} MP)! Sandglass advanced by <strong>5 minutes</strong>!`, 'arcane');
+            } else if (spell.id === 'arcane-smite' && targetSmiteQuest) {
+                saveState();
+                if (reopenSpellbook) closeModal();
+                showToast(`⚡ Cast <strong>Arcane Smite</strong> (-${cost} MP)! Lightning strikes <strong>${escapeHtml(targetSmiteQuest.title)}</strong>!`, 'arcane');
+                toggleQuestComplete(targetSmiteQuest.id, event);
+                return;
+            }
+
+            saveState();
+            renderAll();
+            if (reopenSpellbook) {
+                openSpellbookModal();
+            }
+        }
+
+        function renderSpellCardsGridHtml(reopenSpellbook = false) {
+            const mp = state.player.mp;
+            const isMage = state.player.classId === 'mage';
+
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    ${ARCANE_SPELLS.map((sp) => {
+                        const cost = getSpellEffectiveCost(sp);
+                        const canCast = mp >= cost;
+                        return `
+                            <div class="p-3.5 rounded-sm border border-sky-700/40 dark:border-sky-400/35 bg-sky-950/5 dark:bg-slate-950/55 flex flex-col justify-between space-y-2.5">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="font-rpg text-xs sm:text-sm font-black text-amber-950 dark:text-amber-100">
+                                            ${sp.icon} ${escapeHtml(sp.name)}
+                                        </span>
+                                        <span class="rpg-badge text-[10px] px-1.5 py-0.5 bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-500/45 shrink-0" title="${isMage ? 'Arcane Mage -3 MP Affinity Discount Applied' : 'Mana Cost'}">
+                                            💧 ${cost} MP
+                                        </span>
+                                    </div>
+                                    <p class="font-lore text-xs opacity-85 leading-snug">${escapeHtml(sp.desc)}</p>
+                                </div>
+                                <button
+                                    type="button"
+                                    onclick="castArcaneSpell('${sp.id}', event, ${reopenSpellbook})"
+                                    class="${canCast ? 'rpg-btn-arcane' : 'rpg-btn-parchment opacity-60'} w-full py-1.5 px-3 text-xs flex items-center justify-center gap-1.5"
+                                >
+                                    <span>🪄</span>
+                                    <span>${canCast ? `Cast (${cost} MP)` : `Need ${cost} MP`}</span>
+                                </button>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function openSpellbookModal() {
+            const p = state.player;
+            const mpPct = Math.min(100, Math.round((p.mp / p.maxMp) * 100));
+            const isMage = p.classId === 'mage';
+
+            openModal(`
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between border-b border-amber-700/30 pb-2">
+                        <div>
+                            <h3 class="font-rpg text-lg font-black">🪄 Arcane Spellbook & Incantations</h3>
+                            <p class="font-lore italic text-xs opacity-80">
+                                Channel your Mana reserves into powerful real-time boons${isMage ? ' (Arcane Mage: -3 MP discount active!)' : ''}.
+                            </p>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="text-sm font-bold opacity-75 hover:opacity-100">✕</button>
+                    </div>
+
+                    <div class="p-2.5 rounded-sm bg-sky-950/10 dark:bg-slate-950/60 border border-sky-500/35 space-y-1">
+                        <div class="flex justify-between text-xs font-bold text-sky-900 dark:text-sky-300">
+                            <span>💧 Available Mana</span>
+                            <span>${p.mp} / ${p.maxMp} MP (${mpPct}%)</span>
+                        </div>
+                        <div class="rpg-bar-track h-2.5">
+                            <div class="rpg-liquid-fill rpg-liquid-mp" style="width:${mpPct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="max-h-80 overflow-y-auto pr-1">
+                        ${renderSpellCardsGridHtml(true)}
+                    </div>
+
+                    <div class="flex justify-end pt-1">
+                        <button type="button" onclick="closeModal()" class="rpg-btn-parchment px-4 py-1.5 text-xs">Close Grimoire</button>
+                    </div>
+                </div>
+            `);
         }
 
         /* =====================================================================
@@ -4005,6 +4255,10 @@
                                 <span>✒️</span>
                                 <span>Inscribe Quest</span>
                             </button>
+                            <button type="button" onclick="openSpellbookModal()" class="rpg-btn-arcane px-4 py-2.5 text-xs flex items-center gap-1.5">
+                                <span>🪄</span>
+                                <span>Cast Spells (${p.mp} MP)</span>
+                            </button>
                             <button type="button" onclick="setView('tavern')" class="rpg-btn-parchment px-4 py-2.5 text-xs flex items-center gap-1.5">
                                 ${GOLD_COINS_SVG}
                                 <span>Claim Rewards</span>
@@ -4069,6 +4323,24 @@
                     ${renderScryingOrbCard()}
                     ${renderFamiliarCard()}
                     ${renderDailyPulseCard()}
+                </section>
+
+                <!-- Arcane Spellbook & Incantations Section -->
+                <section class="rpg-panel p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-700/25 dark:border-amber-400/20 pb-2.5">
+                        <div>
+                            <h3 class="font-rpg text-base font-black text-amber-950 dark:text-amber-100">
+                                🪄 Arcane Spellbook & Incantations
+                            </h3>
+                            <p class="font-lore italic text-xs opacity-80">
+                                Spend your Mana (${p.mp}/${p.maxMp} MP) to weave buffs, restore Life, conjure Gold, or smite active quests
+                            </p>
+                        </div>
+                        <span class="rpg-badge text-xs px-2.5 py-1 bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-500/45">
+                            💧 ${p.mp} / ${p.maxMp} MP
+                        </span>
+                    </div>
+                    ${renderSpellCardsGridHtml(false)}
                 </section>
 
                 <!-- Hall of Heroic Deeds & Custom Badges -->
