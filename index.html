@@ -2224,11 +2224,13 @@
            ADVENTURER CHRONICLE MODAL (PORTRAIT UPLOAD & RPG CLASS SELECTION)
            ===================================================================== */
         let pendingAvatarDataUrl = undefined;
+        let characterResetArmed = false;
 
         function openCharacterModal() {
             playSfx('click');
             const p = state.player;
             pendingAvatarDataUrl = p.avatarImage || null;
+            characterResetArmed = false;
 
             openModal(`
                 <form onsubmit="submitCharacterModal(event)" class="space-y-4">
@@ -2305,12 +2307,67 @@
                         </div>
                     </div>
 
+                    <!-- Vitals & Level Rebirth Reset -->
+                    <div class="rpg-panel p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="min-w-0">
+                            <div class="font-rpg text-xs font-bold text-amber-950 dark:text-amber-100">
+                                ⚖️ Chronicle Vitals & Rebirth
+                            </div>
+                            <div id="char-vitals-summary" class="font-mono text-[11px] text-amber-900/85 dark:text-amber-200/80 mt-0.5">
+                                Lv.${p.level} • ${p.xp}/${p.xpToNext} XP • ❤️ ${p.hp}/${p.maxHp} • 💧 ${p.mp}/${p.maxMp}
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            id="char-reset-vitals-btn"
+                            onclick="handleCharacterVitalsResetClick()"
+                            class="rpg-btn-parchment px-3 py-1.5 text-xs text-rose-900 dark:text-rose-200 border-rose-700/60 shrink-0"
+                        >
+                            🔄 Reset Level & Vitals
+                        </button>
+                    </div>
+
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" onclick="closeModal()" class="rpg-btn-parchment px-4 py-2 text-xs">Cancel</button>
                         <button type="submit" class="rpg-btn-gold px-5 py-2 text-xs">Seal Chronicle</button>
                     </div>
                 </form>
             `);
+        }
+
+        function handleCharacterVitalsResetClick() {
+            const btn = document.getElementById('char-reset-vitals-btn');
+            if (!characterResetArmed) {
+                characterResetArmed = true;
+                playSfx('click');
+                if (btn) {
+                    btn.textContent = '⚠️ Click Again to Confirm';
+                    btn.classList.add('border-rose-500');
+                }
+                return;
+            }
+
+            characterResetArmed = false;
+            const p = state.player;
+            p.level = 1;
+            p.xp = 0;
+            p.xpToNext = 100;
+            p.hp = p.maxHp;
+            p.mp = p.maxMp;
+
+            saveState();
+            renderAll();
+            playSfx('spell');
+
+            const summary = document.getElementById('char-vitals-summary');
+            if (summary) {
+                summary.textContent = `Lv.${p.level} • ${p.xp}/${p.xpToNext} XP • ❤️ ${p.hp}/${p.maxHp} • 💧 ${p.mp}/${p.maxMp}`;
+            }
+            if (btn) {
+                btn.textContent = '✅ Reset to Lv.1!';
+                btn.classList.remove('border-rose-500');
+            }
+            showToast('🔄 Adventurer reset to Level 1 (0 XP) with full Life & Mana!', 'arcane');
         }
 
         function handlePortraitFileSelect(event) {
