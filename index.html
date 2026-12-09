@@ -4325,27 +4325,6 @@
                     ${renderDailyPulseCard()}
                 </section>
 
-                <!-- Arcane Spellbook & Incantations Section -->
-                <section class="rpg-panel p-4 sm:p-5 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-700/25 dark:border-amber-400/20 pb-2.5">
-                        <div>
-                            <h3 class="font-rpg text-base font-black text-amber-950 dark:text-amber-100">
-                                🪄 Arcane Spellbook & Incantations
-                            </h3>
-                            <p class="font-lore italic text-xs opacity-80">
-                                Spend your Mana (${p.mp}/${p.maxMp} MP) to weave buffs, restore Life, conjure Gold, or smite active quests
-                            </p>
-                        </div>
-                        <span class="rpg-badge text-xs px-2.5 py-1 bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-500/45">
-                            💧 ${p.mp} / ${p.maxMp} MP
-                        </span>
-                    </div>
-                    ${renderSpellCardsGridHtml(false)}
-                </section>
-
-                <!-- Hall of Heroic Deeds & Custom Badges -->
-                ${renderBadgesHallCard()}
-
                 <!-- Today's Priority Quest Scrolls -->
                 <section class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4367,6 +4346,27 @@
                         }
                     </div>
                 </section>
+
+                <!-- Arcane Spellbook & Incantations Section -->
+                <section class="rpg-panel p-4 sm:p-5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-amber-700/25 dark:border-amber-400/20 pb-2.5">
+                        <div>
+                            <h3 class="font-rpg text-base font-black text-amber-950 dark:text-amber-100">
+                                🪄 Arcane Spellbook & Incantations
+                            </h3>
+                            <p class="font-lore italic text-xs opacity-80">
+                                Spend your Mana (${p.mp}/${p.maxMp} MP) to weave buffs, restore Life, conjure Gold, or smite active quests
+                            </p>
+                        </div>
+                        <span class="rpg-badge text-xs px-2.5 py-1 bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-500/45">
+                            💧 ${p.mp} / ${p.maxMp} MP
+                        </span>
+                    </div>
+                    ${renderSpellCardsGridHtml(false)}
+                </section>
+
+                <!-- Hall of Heroic Deeds & Custom Badges -->
+                ${renderBadgesHallCard()}
             `;
         }
 
